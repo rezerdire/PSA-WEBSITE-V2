@@ -17,6 +17,9 @@ class ConvertMemberPictures extends Command
      * Also writes public/member-pics/mapping.csv with (psa_id, mem_pic)
      * ready to import into the member_pictures table.
      */
+
+
+    
     protected $signature = 'members:convert-pictures
         {csv=mem_pic.csv : CSV filename inside public/}
         {--folder=member-pics : destination folder inside public/}
