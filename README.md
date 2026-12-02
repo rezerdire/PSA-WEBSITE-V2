@@ -29,9 +29,13 @@ Run `php artisan migrate` to create the email batch history tables. Bulk sends r
 
 Run `php artisan migrate` to create the unified `master_lists` table, then import both CSVs from `public/masterlist` with `php artisan masterlist:import`. Optional positional paths let you use alternate files: `php artisan masterlist:import path/to/members.csv path/to/nonmembers.csv`. The import replaces non-VIP entries, updates matching VIP entries from the CSVs, and retains VIP details and VIP-only entries.
 
+To refresh only nonmembers, run `php artisan masterlist:import-nonmembers` (or pass an alternate CSV path as the first argument). This replaces non-VIP nonmember entries without removing members; matching VIP details and VIP-only entries are retained.
+
 Import the consolidated VIP workbook with `php artisan masterlist:import-vip "path/to/AC2026 VIP MASTERLIST - Official_consolidated.xlsx"`. It reads the Summary sheet and matches existing records by PSA ID or, when absent, payment reference. VIPs without a PSA ID are retained but cannot access the evaluation form until an administrator adds one.
 
 Rows missing a first or last name in the CSV are skipped with their row numbers; correct the source files and re-import to include them. After a PSA ID is verified, the evaluation page displays the matching name.
+
+After the response sheet confirms an evaluation, the attendee can use the red PDF button to download a personalized certificate. The certificate uses the master-list name (with `, MD`) and `payment_ref_no` in the template's Refno field; a missing reference is shown as `N/A`. Downloads recheck the response sheet and use the PSA ID and full name in the filename. The Roboto name is 27.1 pt, reduced only when needed to fit.
 
 When an eligible visitor opens the Google Form, their PSA ID is temporarily stored in their browser. Add the evaluation page URL to the Google Form confirmation message; returning through that link in the same browser automatically checks the ID once and clears it from browser storage. If storage is blocked, visitors can enter the ID manually.
 

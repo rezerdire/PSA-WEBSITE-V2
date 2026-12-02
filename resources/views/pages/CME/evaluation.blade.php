@@ -61,34 +61,19 @@
             @elseif (($status ?? null) === 'completed')
                 <div role="status" class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
                     You have already completed the Annual Convention evaluation for this PSA ID. Thank you for participating.
-                   
                 </div>
-                {{--
-                <div class="mt-5 flex justify-center">
-                    <button
-                        type="button"
-                        class="group inline-flex w-full max-w-md items-center gap-3 rounded-xl border border-red-700 bg-red-700 px-5 py-4 text-left text-white shadow-lg shadow-red-950/15 transition hover:-translate-y-0.5 hover:bg-red-800 hover:shadow-xl focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2"
-                    >
-                        <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white/10 text-red-100" aria-hidden="true">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 3.75h6l5 5v10.5A1.75 1.75 0 0 1 16.25 21h-9.5A1.75 1.75 0 0 1 5 19.25v-13.5A1.75 1.75 0 0 1 6.75 4H13m0 0v5h5m-6 3v6m0 0-2.5-2.5M12 18l2.5-2.5" />
-                            </svg>
-                        </span>
-                        <span class="min-w-0">
-                            <span class="block font-semibold">Download Certificate of Attendance</span>
-                            <span class="mt-0.5 block text-xs text-red-100">Certificate file · PDF</span>
-                        </span>
-                        <span class="ml-1 rounded-md border border-white/30 px-2 py-1 text-xs font-bold tracking-wide text-white">PDF</span>
+                <form method="POST" action="{{ route('annual-convention-evaluation.certificate') }}" class="mt-5">
+                    @csrf
+                    <input type="hidden" name="psa_id" value="{{ $psaId }}">
+                    <button type="submit" class="flex w-full items-center justify-center gap-3 rounded-lg bg-red-700 px-5 py-4 text-left font-bold text-white shadow-md transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">
+                        <svg aria-hidden="true" class="h-9 w-9 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 3h14l8 8v22H7V3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M21 3v8h8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <text x="18" y="25" text-anchor="middle" fill="currentColor" font-size="9" font-weight="bold">PDF</text>
+                        </svg>
+                        <span>Download Certificate of Attendance <span class="block text-sm font-normal text-red-100">PDF certificate</span></span>
                     </button>
-                </div>
-                --}}
-                <div role="note" class="mt-5 rounded-xl border-2 border-amber-400 bg-amber-50 p-5 text-amber-950 shadow-md">
-                    <p class="text-lg font-extrabold">Certificate update</p>
-                    <p class="mt-1 font-semibold">The certificate will be announced on Facebook once it is available. Please check our Facebook page for updates.</p>
-                    <a href="https://www.facebook.com/philippinesocietyofanesthesiologists" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex items-center rounded-lg bg-[#000066] px-4 py-2 font-bold text-white underline decoration-white/60 underline-offset-2 hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
-                        Visit our Facebook page
-                    </a>
-                </div>
+                </form>
             @elseif (($status ?? null) === 'eligible')
                 <div role="status" class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
                     Your PSA ID is verified, and no evaluation response was found.

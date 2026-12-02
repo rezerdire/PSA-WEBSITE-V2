@@ -11,7 +11,8 @@ class ImportMasterList extends Command
 {
     protected $signature = 'masterlist:import
         {members=public/masterlist/member.csv : Member CSV path}
-        {nonmembers=public/masterlist/nonmember.csv : Nonmember CSV path}';
+        {nonmembers=public/masterlist/nonmember.csv : Nonmember CSV path}
+        {--nonmembers-only : Replace only nonmember entries}';
 
     protected $description = 'Replace the unified evaluation master list from member and nonmember CSV files';
 
@@ -36,7 +37,11 @@ class ImportMasterList extends Command
     {
         $records = [];
 
-        foreach (self::SOURCES as $argument => $mapping) {
+        $sources = $this->option('nonmembers-only')
+            ? ['nonmembers' => self::SOURCES['nonmembers']]
+            : self::SOURCES;
+
+        foreach ($sources as $argument => $mapping) {
             $path = $this->argument($argument);
             $rows = $this->readCsv($path, $mapping);
 
@@ -48,7 +53,7 @@ class ImportMasterList extends Command
         }
 
         try {
-            DB::transaction(function () use ($records): void {
+            DB::transaction(function () use ($records, $sources): void {
                 $vipRecords = DB::table('master_lists')->whereNotNull('vip_name')->orWhere('record_type', 'vip')->get();
                 $vipById = [];
                 foreach ($vipRecords as $vip) {
@@ -57,7 +62,11 @@ class ImportMasterList extends Command
                     }
                 }
 
-                DB::table('master_lists')->whereNull('vip_name')->where('record_type', '!=', 'vip')->delete();
+                $delete = DB::table('master_lists')->whereNull('vip_name')->where('record_type', '!=', 'vip');
+                if (count($sources) === 1) {
+                    $delete->where('record_type', 'nonmember');
+                }
+                $delete->delete();
                 $newRecords = [];
                 foreach ($records as $record) {
                     $key = mb_strtolower(trim($record['psa_id']));
@@ -81,7 +90,8 @@ class ImportMasterList extends Command
             return self::FAILURE;
         }
 
-        $this->info('Master list replaced: ' . count($records) . ' records imported.');
+        $label = count($sources) === 1 ? 'Nonmember master list' : 'Master list';
+        $this->info($label . ' replaced: ' . count($records) . ' records imported.');
 
         return self::SUCCESS;
     }
