@@ -6,7 +6,9 @@ use App\Filament\Resources\MasterLists\Pages\CreateMasterList;
 use App\Filament\Resources\MasterLists\Pages\EditMasterList;
 use App\Filament\Resources\MasterLists\Pages\ListMasterLists;
 use App\Models\MasterList;
+use App\Services\AnnualConventionCertificate;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -69,6 +71,11 @@ class MasterListResource extends Resource
                 TextColumn::make('middle_name')->searchable()->placeholder('—'),
                 TextColumn::make('last_name')->searchable()->sortable(),
                 TextColumn::make('record_type')->label('Type')->badge()
+                    ->color(fn (string $state): string => match ($state) {
+                        'member' => 'success',
+                        'nonmember' => 'danger',
+                        default => 'gray',
+                    })
                     ->formatStateUsing(fn (string $state): string => match ($state) {
                         'member' => 'Member',
                         'nonmember' => 'Nonmember',
@@ -84,7 +91,21 @@ class MasterListResource extends Resource
                 Filter::make('vip')->label('All VIPs')
                     ->query(fn (Builder $query): Builder => $query->where(fn (Builder $q): Builder => $q->whereNotNull('vip_name')->orWhere('record_type', 'vip'))),
             ])
-            ->recordActions([EditAction::make()]);
+            ->recordActions([
+                Action::make('downloadCertificate')
+                    ->label('Certificate')
+                    ->icon('heroicon-m-arrow-down-tray')
+                    ->action(function (MasterList $record) {
+                        $pdf = app(AnnualConventionCertificate::class)->download($record);
+
+                        return response()->streamDownload(
+                            fn () => print($pdf->getContent()),
+                            null,
+                            ['Content-Type' => 'application/pdf', 'Content-Disposition' => $pdf->headers->get('Content-Disposition')],
+                        );
+                    }),
+                EditAction::make(),
+            ]);
     }
 
     public static function getPages(): array

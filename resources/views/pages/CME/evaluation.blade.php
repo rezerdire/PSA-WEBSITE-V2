@@ -56,7 +56,7 @@
 
             @if (($status ?? null) === 'not-registered')
                 <p role="status" class="mt-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                    We could not find this PSA ID in our system. Check the ID or contact the convention organizers if you believe this is an error.
+                    We could not find this PSA ID in our system. Check the ID or contact the psainc_sec@yahoo.com.
                 </p>
             @elseif (($status ?? null) === 'completed')
                 <div role="status" class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
