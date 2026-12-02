@@ -35,13 +35,13 @@ Import the consolidated VIP workbook with `php artisan masterlist:import-vip "pa
 
 Rows missing a first or last name in the CSV are skipped with their row numbers; correct the source files and re-import to include them. After a PSA ID is verified, the evaluation page displays the matching name.
 
-After the response sheet confirms an evaluation, the attendee can use the red PDF button to download a personalized certificate. The certificate uses the master-list name (with `, MD`) and `payment_ref_no` in the template's Refno field; a missing reference is shown as `N/A`. Downloads recheck the response sheet and use the PSA ID and full name in the filename. The Roboto name is 27.1 pt, reduced only when needed to fit.
+After the response sheet confirms an evaluation, the attendee can use the red PDF button to download a personalized certificate. The certificate and filename use the master-list name with a middle initial and `, MD`; a missing middle name is omitted. The certificate uses `payment_ref_no` in the template's Refno field; a missing reference is shown as `N/A`. Downloads recheck the response sheet and use the PSA ID in the filename. The Roboto name is 27.1 pt, reduced only when needed to fit.
 
 Deploy `resources/certificates/annual_cert_blank.png` and `resources/fonts/Roboto-Regular.ttf` with the application. Certificate generation creates `storage/framework/cache` if missing; the web server must have permission to create and write to it for Dompdf's font cache. If a certificate download returns HTTP 500, check the deployment's Laravel error log for the underlying exception.
 
 When an eligible visitor opens the Google Form, their PSA ID is temporarily stored in their browser. Add the evaluation page URL to the Google Form confirmation message; returning through that link in the same browser automatically checks the ID once and clears it from browser storage. If storage is blocked, visitors can enter the ID manually.
 
-In the Filament admin panel, **Evaluation Master List** lets administrators search, filter, create, edit, and delete entries. CSV imports replace non-VIP entries, including manual changes to those entries.
+In the Filament admin panel, **Evaluation Master List** lets administrators search, filter, create, edit, and delete entries. Each row also offers a certificate download directly from the master list, without checking the evaluation response sheet; members have green type badges and nonmembers have red badges. CSV imports replace non-VIP entries, including manual changes to those entries.
 
 ## Booth check-in
 

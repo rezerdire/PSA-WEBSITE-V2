@@ -109,7 +109,7 @@ test('certificate download requires a completed evaluation and a master list rec
 
 test('completed attendees can download a personalized PDF', function () {
     createMasterListRecord('PSA-123');
-    DB::table('master_lists')->where('psa_id', 'PSA-123')->update(['payment_ref_no' => 'G260000456']);
+    DB::table('master_lists')->where('psa_id', 'PSA-123')->update(['middle_name' => 'Manuel', 'payment_ref_no' => 'G260000456']);
     Http::fake([
         'sheets.google.test/*' => Http::response("Timestamp,PSA ID No.\n2026-11-13,PSA-123\n", 200),
     ]);
@@ -122,6 +122,7 @@ test('completed attendees can download a personalized PDF', function () {
 
 test('certificate downloads when the font cache directory does not exist', function () {
     createMasterListRecord('PSA-123');
+    DB::table('master_lists')->where('psa_id', 'PSA-123')->update(['middle_name' => null]);
     Http::fake([
         'sheets.google.test/*' => Http::response("PSA ID\nPSA-123\n", 200),
     ]);
@@ -133,7 +134,8 @@ test('certificate downloads when the font cache directory does not exist', funct
     try {
         $this->post(route('annual-convention-evaluation.certificate'), ['psa_id' => 'PSA-123'])
             ->assertOk()
-            ->assertHeader('Content-Type', 'application/pdf');
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'attachment; filename="PSA-123 - Test Person, MD - Annual Convention 2026 Certification.pdf"');
     } finally {
         $this->app->useStoragePath($originalStorage);
         \Illuminate\Support\Facades\File::deleteDirectory($temporaryStorage);
