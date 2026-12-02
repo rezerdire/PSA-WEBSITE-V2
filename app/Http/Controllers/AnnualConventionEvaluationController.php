@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MasterList;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Illuminate\View\View;
 use Throwable;
@@ -90,11 +91,14 @@ class AnnualConventionEvaluationController extends Controller
         )) . ', MD';
         $reference = filled($record->payment_ref_no) ? $record->payment_ref_no : 'N/A';
 
+        $fontCache = storage_path('framework/cache');
+        File::ensureDirectoryExists($fontCache);
+
         $pdf = Pdf::loadView('pdf.annual-certificate', [
             'template' => base64_encode(file_get_contents(resource_path('certificates/annual_cert_blank.png'))),
             'fontPath' => str_replace('\\', '/', resource_path('fonts/Roboto-Regular.ttf')),
         ])->setPaper([0, 0, 618, 799.6])
-            ->setOption(['fontDir' => storage_path('framework/cache'), 'fontCache' => storage_path('framework/cache')]);
+            ->setOption(['fontDir' => $fontCache, 'fontCache' => $fontCache]);
         $pdf->render();
         $dompdf = $pdf->getDomPDF();
         $canvas = $dompdf->getCanvas();
