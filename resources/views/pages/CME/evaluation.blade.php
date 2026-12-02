@@ -62,7 +62,7 @@
                 <div role="status" class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
                     You have already completed the Annual Convention evaluation for this PSA ID. Thank you for participating.
                 </div>
-                <form method="POST" action="{{ route('annual-convention-evaluation.certificate') }}" class="mt-5">
+                <form id="certificate-download-form" method="POST" action="{{ route('annual-convention-evaluation.certificate') }}" class="mt-5">
                     @csrf
                     <input type="hidden" name="psa_id" value="{{ $psaId }}">
                     <button type="submit" class="flex w-full items-center justify-center gap-3 rounded-lg bg-red-700 px-5 py-4 text-left font-bold text-white shadow-md transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">
@@ -74,6 +74,16 @@
                         <span>Download Certificate of Attendance <span class="block text-sm font-normal text-red-100">PDF certificate</span></span>
                     </button>
                 </form>
+                <p id="certificate-download-error" role="alert" hidden class="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"></p>
+                <dialog id="certificate-download-dialog" aria-labelledby="certificate-download-title" aria-describedby="certificate-download-description"
+                    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl backdrop:bg-slate-900/50">
+                    <div role="status" aria-live="polite">
+                        <div aria-hidden="true" class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600 motion-reduce:animate-none"></div>
+                        <h2 id="certificate-download-title" class="mt-4 text-lg font-semibold text-slate-900">Preparing your certificate</h2>
+                        <p id="certificate-download-description" class="mt-2 text-sm text-slate-600">Please wait while your PDF is generated and downloaded.</p>
+                    </div>
+                    <button id="certificate-download-cancel" type="button" class="mt-5 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 ">Cancel</button>
+                </dialog>
             @elseif (($status ?? null) === 'eligible')
                 <div role="status" class="mt-6 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
                     Your PSA ID is verified, and no evaluation response was found.
@@ -96,6 +106,66 @@
             const link = document.getElementById('open-evaluation-form');
             const form = document.getElementById('evaluation-check-form');
             const input = document.getElementById('psa_id');
+            const certificateForm = document.getElementById('certificate-download-form');
+            const downloadDialog = document.getElementById('certificate-download-dialog');
+            const downloadError = document.getElementById('certificate-download-error');
+            const cancelDownload = document.getElementById('certificate-download-cancel');
+            let downloadController;
+
+            cancelDownload?.addEventListener('click', () => downloadController?.abort());
+            downloadDialog?.addEventListener('cancel', (event) => {
+                event.preventDefault();
+                downloadController?.abort();
+            });
+
+            certificateForm?.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (downloadController) return;
+
+                const button = certificateForm.querySelector('button[type="submit"]');
+                downloadController = new AbortController();
+                button.disabled = true;
+                downloadError.hidden = true;
+                downloadDialog.showModal();
+
+                try {
+                    const response = await fetch(certificateForm.action, {
+                        method: 'POST',
+                        body: new FormData(certificateForm),
+                        headers: { 'Accept': 'application/pdf' },
+                        signal: downloadController.signal,
+                    });
+
+                    if (!response.ok || !response.headers.get('Content-Type')?.toLowerCase().startsWith('application/pdf')) {
+                        throw new Error('Certificate download failed');
+                    }
+
+                    const disposition = response.headers.get('Content-Disposition') || '';
+                    const encodedName = disposition.match(/filename\*=utf-8''([^;]+)/i);
+                    const quotedName = disposition.match(/filename="((?:\\.|[^"])*)"/i);
+                    const plainName = disposition.match(/filename=([^;]+)/i);
+                    const filename = encodedName
+                        ? decodeURIComponent(encodedName[1])
+                        : quotedName ? quotedName[1].replace(/\\(.)/g, '$1')
+                            : plainName ? plainName[1].trim() : 'certificate.pdf';
+                    const url = URL.createObjectURL(await response.blob());
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = filename;
+                    link.click();
+                    setTimeout(() => URL.revokeObjectURL(url), 60000);
+                } catch (error) {
+                    if (error.name !== 'AbortError') {
+                        downloadError.textContent = 'The certificate could not be downloaded. Please try again later.';
+                        downloadError.hidden = false;
+                    }
+                } finally {
+                    downloadController = null;
+                    downloadDialog.close();
+                    button.disabled = false;
+                    button.focus();
+                }
+            });
 
             link?.addEventListener('click', () => {
                 try {
