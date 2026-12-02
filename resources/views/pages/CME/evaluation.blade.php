@@ -65,8 +65,13 @@
                 <form method="POST" action="{{ route('annual-convention-evaluation.certificate') }}" class="mt-5">
                     @csrf
                     <input type="hidden" name="psa_id" value="{{ $psaId }}">
-                    <button type="submit" class="w-full rounded-lg bg-[#000066] px-5 py-3 font-semibold text-white transition hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
-                        Download Certificate of Attendance (PDF)
+                    <button type="submit" class="flex w-full items-center justify-center gap-3 rounded-lg bg-red-700 px-5 py-4 text-left font-bold text-white shadow-md transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2">
+                        <svg aria-hidden="true" class="h-9 w-9 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M7 3h14l8 8v22H7V3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <path d="M21 3v8h8" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                            <text x="18" y="25" text-anchor="middle" fill="currentColor" font-size="9" font-weight="bold">PDF</text>
+                        </svg>
+                        <span>Download Certificate of Attendance <span class="block text-sm font-normal text-red-100">PDF certificate</span></span>
                     </button>
                 </form>
             @elseif (($status ?? null) === 'eligible')

@@ -35,7 +35,7 @@ Import the consolidated VIP workbook with `php artisan masterlist:import-vip "pa
 
 Rows missing a first or last name in the CSV are skipped with their row numbers; correct the source files and re-import to include them. After a PSA ID is verified, the evaluation page displays the matching name.
 
-After the response sheet confirms an evaluation, the attendee can download a personalized certificate PDF. The certificate uses the master-list name (with `, MD`) and `payment_ref_no` in the template's Refno field; a missing reference is shown as `N/A`. Downloads recheck the response sheet and use the PSA ID and full name in the filename. The Roboto name is 27.1 pt, reduced only when needed to fit.
+After the response sheet confirms an evaluation, the attendee can use the red PDF button to download a personalized certificate. The certificate uses the master-list name (with `, MD`) and `payment_ref_no` in the template's Refno field; a missing reference is shown as `N/A`. Downloads recheck the response sheet and use the PSA ID and full name in the filename. The Roboto name is 27.1 pt, reduced only when needed to fit.
 
 When an eligible visitor opens the Google Form, their PSA ID is temporarily stored in their browser. Add the evaluation page URL to the Google Form confirmation message; returning through that link in the same browser automatically checks the ID once and clears it from browser storage. If storage is blocked, visitors can enter the ID manually.
 
