@@ -37,7 +37,7 @@ Rows missing a first or last name in the CSV are skipped with their row numbers;
 
 After the response sheet confirms an evaluation, the attendee can use the red PDF button to download a personalized certificate. The certificate uses the master-list name (with `, MD`) and `payment_ref_no` in the template's Refno field; a missing reference is shown as `N/A`. Downloads recheck the response sheet and use the PSA ID and full name in the filename. The Roboto name is 27.1 pt, reduced only when needed to fit.
 
-Deploy `resources/certificates/annual_cert_blank.png` and `resources/fonts/Roboto-Regular.ttf` with the application. The web server must be able to write to `storage/framework/cache` for Dompdf's font cache. If a certificate download returns HTTP 500, check the deployment's Laravel error log for the underlying exception.
+Deploy `resources/certificates/annual_cert_blank.png` and `resources/fonts/Roboto-Regular.ttf` with the application. Certificate generation creates `storage/framework/cache` if missing; the web server must have permission to create and write to it for Dompdf's font cache. If a certificate download returns HTTP 500, check the deployment's Laravel error log for the underlying exception.
 
 When an eligible visitor opens the Google Form, their PSA ID is temporarily stored in their browser. Add the evaluation page URL to the Google Form confirmation message; returning through that link in the same browser automatically checks the ID once and clears it from browser storage. If storage is blocked, visitors can enter the ID manually.
 

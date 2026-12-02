@@ -120,6 +120,26 @@ test('completed attendees can download a personalized PDF', function () {
     expect($response->getContent())->toStartWith('%PDF-');
 });
 
+test('certificate downloads when the font cache directory does not exist', function () {
+    createMasterListRecord('PSA-123');
+    Http::fake([
+        'sheets.google.test/*' => Http::response("PSA ID\nPSA-123\n", 200),
+    ]);
+
+    $originalStorage = storage_path();
+    $temporaryStorage = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'psa-certificate-' . bin2hex(random_bytes(8));
+    $this->app->useStoragePath($temporaryStorage);
+
+    try {
+        $this->post(route('annual-convention-evaluation.certificate'), ['psa_id' => 'PSA-123'])
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+    } finally {
+        $this->app->useStoragePath($originalStorage);
+        \Illuminate\Support\Facades\File::deleteDirectory($temporaryStorage);
+    }
+});
+
 test('the evaluation link stays hidden when the response sheet cannot be checked', function () {
     createMasterListRecord('PSA-123');
     Http::fake([
