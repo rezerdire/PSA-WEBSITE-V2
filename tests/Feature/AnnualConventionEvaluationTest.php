@@ -82,7 +82,7 @@ test('nonmember master-list IDs get the evaluation link when absent from the res
         ->assertDontSee('Download Certificate of Attendance');
 });
 
-test('a matching PSA ID shows the completion message and certificate availability notice', function () {
+test('a matching PSA ID shows the certificate download', function () {
     createMasterListRecord('PSA-123');
     Http::fake([
         'sheets.google.test/*' => Http::response("Timestamp,PSA ID No. \n2026-11-13,PSA-123\n", 200),
@@ -93,12 +93,31 @@ test('a matching PSA ID shows the completion message and certificate availabilit
         ->assertSee('already completed the Annual Convention evaluation')
         ->assertSee('Test M. Person')
         ->assertDontSee('Open Evaluation Form')
-        ->assertDontSee('Download Certificate of Attendance')
-        ->assertSee('Certificate update')
-        ->assertSee('The certificate will be announced on Facebook once it is available.')
-        ->assertSee('https://www.facebook.com/philippinesocietyofanesthesiologists')
-        ->assertSee('Visit our Facebook page')
-        ->assertDontSee('annual-convention-evaluation.certificate');
+        ->assertSee('Download Certificate of Attendance')
+        ->assertSee(route('annual-convention-evaluation.certificate'));
+});
+
+test('certificate download requires a completed evaluation and a master list record', function () {
+    createMasterListRecord('PSA-123');
+    Http::fake([
+        'sheets.google.test/*' => Http::response("Timestamp,PSA ID No.\n2026-11-13,PSA-OTHER\n", 200),
+    ]);
+
+    $this->post(route('annual-convention-evaluation.certificate'), ['psa_id' => 'PSA-123'])->assertForbidden();
+    $this->post(route('annual-convention-evaluation.certificate'), ['psa_id' => 'UNKNOWN'])->assertNotFound();
+});
+
+test('completed attendees can download a personalized PDF', function () {
+    createMasterListRecord('PSA-123');
+    DB::table('master_lists')->where('psa_id', 'PSA-123')->update(['payment_ref_no' => 'G260000456']);
+    Http::fake([
+        'sheets.google.test/*' => Http::response("Timestamp,PSA ID No.\n2026-11-13,PSA-123\n", 200),
+    ]);
+
+    $response = $this->post(route('annual-convention-evaluation.certificate'), ['psa_id' => 'PSA-123']);
+    $response->assertOk()->assertHeader('Content-Type', 'application/pdf')
+        ->assertHeader('Content-Disposition', 'attachment; filename="PSA-123 - Test M. Person, MD - Annual Convention 2026 Certification.pdf"');
+    expect($response->getContent())->toStartWith('%PDF-');
 });
 
 test('the evaluation link stays hidden when the response sheet cannot be checked', function () {
