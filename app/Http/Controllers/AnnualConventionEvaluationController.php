@@ -91,7 +91,7 @@ class AnnualConventionEvaluationController extends Controller
         $reference = filled($record->payment_ref_no) ? $record->payment_ref_no : 'N/A';
 
         $pdf = Pdf::loadView('pdf.annual-certificate', [
-            'template' => base64_encode(file_get_contents(public_path('cert_template/annual_cert_blank.png'))),
+            'template' => base64_encode(file_get_contents(resource_path('certificates/annual_cert_blank.png'))),
             'fontPath' => str_replace('\\', '/', resource_path('fonts/Roboto-Regular.ttf')),
         ])->setPaper([0, 0, 618, 799.6])
             ->setOption(['fontDir' => storage_path('framework/cache'), 'fontCache' => storage_path('framework/cache')]);
