@@ -84,7 +84,13 @@ class AnnualConventionEvaluationController extends Controller
 
         abort_unless($completed, 403, 'The evaluation must be completed before downloading a certificate.');
 
-        return $certificate->download($record);
+        $response = $certificate->download($record);
+
+        if ($request->input('preview') === '1') {
+            $response->headers->set('Content-Disposition', preg_replace('/^attachment(?=;|$)/i', 'inline', $response->headers->get('Content-Disposition')));
+        }
+
+        return $response;
     }
 
     private function hasCompletedEvaluation(string $responsesUrl, string $psaId): bool
