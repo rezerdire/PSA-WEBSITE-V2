@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CertificateAttempt;
 use App\Models\MasterList;
 use App\Services\AnnualConventionCertificate;
 use Illuminate\Http\Request;
@@ -72,23 +73,43 @@ class AnnualConventionEvaluationController extends Controller
             ->whereRaw('LOWER(TRIM(psa_id)) = ?', [mb_strtolower(trim($validated['psa_id']))])
             ->firstOrFail();
 
+        $attempt = CertificateAttempt::create([
+            'psa_id' => trim($record->psa_id),
+            'psa_id_normalized' => mb_strtolower(trim($record->psa_id)),
+            'attendee_name' => implode(' ', array_filter([$record->first_name, $record->middle_name, $record->last_name], fn ($part) => filled($part))),
+            'action' => $request->input('preview') === '1' ? 'preview' : 'download',
+            'status' => 'requested',
+        ]);
         $responsesUrl = config('convention.evaluation_responses_csv_url');
-        abort_unless(filled($responsesUrl), 503, 'Evaluation verification is not configured.');
+        if (! filled($responsesUrl)) {
+            $attempt->update(['status' => 'error', 'failure_stage' => 'verification']);
+            abort(503, 'Evaluation verification is not configured.');
+        }
 
         try {
             $completed = $this->hasCompletedEvaluation($responsesUrl, $record->psa_id);
         } catch (Throwable $exception) {
+            $attempt->update(['status' => 'error', 'failure_stage' => 'verification']);
             report($exception);
             abort(503, 'Evaluation verification is unavailable.');
         }
 
-        abort_unless($completed, 403, 'The evaluation must be completed before downloading a certificate.');
+        if (! $completed) {
+            $attempt->update(['status' => 'denied']);
+            abort(403, 'The evaluation must be completed before downloading a certificate.');
+        }
 
-        $response = $certificate->download($record);
+        try {
+            $response = $certificate->download($record);
+        } catch (Throwable $exception) {
+            $attempt->update(['status' => 'error', 'failure_stage' => 'generation']);
+            throw $exception;
+        }
 
         if ($request->input('preview') === '1') {
             $response->headers->set('Content-Disposition', preg_replace('/^attachment(?=;|$)/i', 'inline', $response->headers->get('Content-Disposition')));
         }
+        $attempt->update(['status' => 'prepared']);
 
         return $response;
     }
