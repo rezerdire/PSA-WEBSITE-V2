@@ -12,6 +12,13 @@
         <section class="mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-md sm:p-8">
             <div id="in-app-browser-notice" hidden role="status" class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm leading-relaxed text-amber-900">
                 You may be using an in-app browser. If the certificate preview or download does not work, tap the menu (⋯), choose <strong>Open in browser</strong>, and enter your PSA ID again in Chrome or Safari.
+                <div id="iphone-browser-help" hidden class="mt-4">
+                    <label for="evaluation-page-link" class="block font-semibold">Or copy this link and paste it into Safari:</label>
+                    <input id="evaluation-page-link" type="text" readonly value="{{ route('annual-convention-evaluation') }}"
+                        class="mt-2 w-full rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-600">
+                    <button id="copy-evaluation-link" type="button" class="mt-2 rounded-lg border border-amber-300 bg-white px-4 py-2 font-semibold text-amber-900 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">Copy link</button>
+                    <p id="copy-evaluation-status" class="mt-2" aria-live="polite"></p>
+                </div>
             </div>
 
             @if (($status ?? null) === 'eligible')
@@ -119,7 +126,24 @@
         (() => {
             if (/FBAN|FBAV|FB_IAB|MessengerFor|Instagram/i.test(navigator.userAgent)) {
                 document.getElementById('in-app-browser-notice').hidden = false;
+                if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                    document.getElementById('iphone-browser-help').hidden = false;
+                }
             }
+
+            document.getElementById('copy-evaluation-link').addEventListener('click', async () => {
+                const link = document.getElementById('evaluation-page-link');
+                const status = document.getElementById('copy-evaluation-status');
+
+                try {
+                    await navigator.clipboard.writeText(link.value);
+                    status.textContent = 'Link copied. Open Safari and paste it into the address bar.';
+                } catch (error) {
+                    link.focus();
+                    link.select();
+                    status.textContent = 'Press and hold the selected link to copy it, then paste it into Safari.';
+                }
+            });
 
             const storageKey = 'annual-convention-evaluation-return-id';
             const link = document.getElementById('open-evaluation-form');
