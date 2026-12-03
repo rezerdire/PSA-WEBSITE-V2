@@ -97,6 +97,16 @@ test('a matching PSA ID shows the certificate download', function () {
         ->assertSee(route('annual-convention-evaluation.certificate'));
 });
 
+test('opening the certificate link redirects to PSA ID verification', function () {
+    $this->get(route('annual-convention-evaluation.certificate'))
+        ->assertRedirect(route('annual-convention-evaluation'));
+
+    $this->followingRedirects()
+        ->get(route('annual-convention-evaluation.certificate'))
+        ->assertOk()
+        ->assertSee('Check your PSA ID');
+});
+
 test('certificate download requires a completed evaluation and a master list record', function () {
     createMasterListRecord('PSA-123');
     Http::fake([

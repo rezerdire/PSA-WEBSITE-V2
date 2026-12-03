@@ -50,6 +50,7 @@ Route::view('/Membership', 'pages.Membership.member-registation')->name('Members
 Route::view('/AnnualConvention2026/Registration', 'pages.Event-Registration.events-registration')->name('Event-Registration');
 Route::get('/AnnualConvention2026/Evaluation', [AnnualConventionEvaluationController::class, 'show'])->name('annual-convention-evaluation');
 Route::post('/AnnualConvention2026/Evaluation', [AnnualConventionEvaluationController::class, 'check'])->name('annual-convention-evaluation.check');
+Route::get('/AnnualConvention2026/Evaluation/Certificate', fn () => redirect()->route('annual-convention-evaluation'));
 Route::post('/AnnualConvention2026/Evaluation/Certificate', [AnnualConventionEvaluationController::class, 'certificate'])->name('annual-convention-evaluation.certificate');
 Route::view('/CME/PJA', 'pages.CME.pja')->name('pja');  
 Route::view('/AnnualConvention2026', 'pages.CME.convention')->name('convention');
