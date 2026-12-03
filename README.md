@@ -39,6 +39,8 @@ After the response sheet confirms an evaluation, the attendee can preview the pe
 
 If a browser opens the certificate URL directly, it returns to the evaluation page so the attendee can verify their PSA ID again.
 
+In Filament, **Certificate Download History** records public certificate requests, previews, eligibility denials, and errors. The count is the number of download PDFs prepared by the server for the PSA ID; previews are separate. A prepared PDF does not confirm that the browser received or saved it, and browser cancellations are not observable. History starts after the migration is deployed and does not include admin-initiated downloads.
+
 Deploy `resources/certificates/annual_cert_blank.png` and `resources/fonts/Roboto-Regular.ttf` with the application. Certificate generation creates `storage/framework/cache` if missing; the web server must have permission to create and write to it for Dompdf's font cache. If a certificate download returns HTTP 500, check the deployment's Laravel error log for the underlying exception.
 
 When an eligible visitor opens the Google Form, their PSA ID is temporarily stored in their browser. Add the evaluation page URL to the Google Form confirmation message; returning through that link in the same browser automatically checks the ID once and clears it from browser storage. If storage is blocked, visitors can enter the ID manually.
