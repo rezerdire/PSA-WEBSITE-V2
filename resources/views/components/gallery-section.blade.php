@@ -10,13 +10,11 @@ new class extends Component
 
     public function mount()
     {
-        $randomImages = GalleryImage::with('category')
+        $randomImages = GalleryImage::with('category.day.event')
             ->whereNotNull('large_path')
             ->inRandomOrder()
-            ->get()
-            ->unique('gallery_category_id')
-            ->take(6)
-            ->values();
+            ->limit(6)
+            ->get();
 
         $this->featured = $randomImages->first();
         $this->smallTiles = $randomImages->slice(1, 5)->values();
@@ -29,7 +27,7 @@ new class extends Component
     <div x-data="{ lightbox: false, activeSrc: '', activeAlt: '' }">
 
       <div class="flex items-center justify-between mb-4 md:mb-6">
-        <p class="slabel text-[11px] md:text-xs font-bold uppercase tracking-widest text-blue-600">ACA 2025 Gallery</p>
+        <p class="slabel text-[11px] md:text-xs font-bold uppercase tracking-widest text-blue-600">Gallery</p>
         <a href="{{ route('Gallery') }}" class="text-xs md:text-sm font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 transition-colors">
           View Full Gallery
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
@@ -37,24 +35,26 @@ new class extends Component
       </div>
 
       @if ($featured)
+      @php($featuredLabel = $featured->category->day->event->slug === 'icc' ? $featured->category->day->event->name : $featured->category->name)
       <div class="grid grid-cols-2 md:grid-cols-3 gap-2 md:gap-3">
 
         <div class="gal-item col-span-2 row-span-2 md:col-span-2 md:row-span-2 relative rounded-xl md:rounded-2xl overflow-hidden bg-slate-100 cursor-pointer transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.02] hover:shadow-2xl" style="aspect-ratio:16/9"
-          @click="lightbox = true; activeSrc = '{{ asset($featured->large_path) }}'; activeAlt = '{{ $featured->category->name }}'">
+          @click="lightbox = true; activeSrc = @js(asset($featured->large_path)); activeAlt = @js($featuredLabel)">
           <img src="{{ asset($featured->large_path) }}"
-               alt="{{ $featured->category->name }}" class="w-full h-full object-cover" loading="lazy">
+               alt="{{ $featuredLabel }}" class="w-full h-full object-cover" loading="lazy">
           <div class="overlay absolute inset-0 bg-gradient-to-t from-slate-900/70 via-transparent flex items-end p-3 md:p-5">
-            <p class="text-white font-semibold text-xs md:text-sm">{{ $featured->category->name }}</p>
+            <p class="text-white font-semibold text-xs md:text-sm">{{ $featuredLabel }}</p>
           </div>
         </div>
 
         @foreach ($smallTiles as $tile)
+        @php($tileLabel = $tile->category->day->event->slug === 'icc' ? $tile->category->day->event->name : $tile->category->name)
         <div class="gal-item relative rounded-xl md:rounded-2xl overflow-hidden bg-slate-100 cursor-pointer transition-all duration-300 ease-out hover:-translate-y-2 hover:scale-[1.02] hover:shadow-2xl" style="aspect-ratio:16/9"
-          @click="lightbox = true; activeSrc = '{{ asset($tile->large_path) }}'; activeAlt = '{{ $tile->category->name }}'">
+          @click="lightbox = true; activeSrc = @js(asset($tile->large_path)); activeAlt = @js($tileLabel)">
           <img src="{{ asset($tile->large_path) }}"
-               alt="{{ $tile->category->name }}" class="w-full h-full object-cover" loading="lazy">
+               alt="{{ $tileLabel }}" class="w-full h-full object-cover" loading="lazy">
           <div class="overlay absolute inset-0 bg-gradient-to-t from-slate-900/70 via-transparent flex items-end p-2.5 md:p-4">
-            <p class="text-white font-semibold text-[11px] md:text-xs">{{ $tile->category->name }}</p>
+            <p class="text-white font-semibold text-[11px] md:text-xs">{{ $tileLabel }}</p>
           </div>
         </div>
         @endforeach
