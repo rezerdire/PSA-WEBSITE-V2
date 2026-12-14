@@ -13,6 +13,7 @@ new class extends Component
 
 @section('content')
     <x-hero-section />
+    <x-scam-advisory />
 
     
     <livewire:video-section
