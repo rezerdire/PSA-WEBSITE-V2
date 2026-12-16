@@ -185,13 +185,14 @@ new class extends Component {
 
                         <h1
                             class="font-display text-4xl font-bold leading-tight text-slate-900 sm:text-5xl lg:text-6xl">
-                            PSARP Clinical Review
-                            <span class="block text-blue-600">Now Open for Enrollment!</span>
+                            📣 PSARP Clinical Review
+                            <span class="block text-blue-600">Now Open for Enrollment! 📣</span>
                         </h1>
 
                         <p class="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">
                             The Commission on Anesthesia Education of the Philippine Society of Anesthesiologists, Inc.,
                             is pleased to announce that enrollment is now open for the PSARP Clinical Review.
+                            Secure your slot!
                         </p>
 
                         <div class="mt-6 grid max-w-xl gap-3 sm:grid-cols-2">
@@ -209,7 +210,7 @@ new class extends Component {
                             <a href="https://docs.google.com/forms/d/e/1FAIpQLSeknsGKdJ3yMqygdLf4G7EpHo5ufTqk3zoKey-cilvRjPisiQ/viewform?usp=header"
                                 target="_blank" rel="noopener noreferrer"
                                 class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-200 transition-all hover:-translate-y-0.5 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2">
-                                Register Now
+                                Register here
                                 <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
                                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
